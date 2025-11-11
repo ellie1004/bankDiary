@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>뱅크다이어리 행운의 쿠키</title>
+    <!-- Tailwind CSS CDN --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR (기본) & Gaegu (손글씨) --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 기본 폰트 설정 */
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FFF9F0; /* 따뜻한 크림색 배경 */
+            position: relative; /* ::before 요소를 위한 기준점 */
+            min-height: 100vh; /* 최소 높이를 화면 전체로 설정 */
+        }
+
+        /* [추가] 로고 워터마크 배경 */
+        body::before {
+            content: '';
+            position: fixed; /* 화면에 고정 */
+            top: 0;
+            left: 0;
+            width: 100%;https://play-lh.googleusercontent.com/Wp5g-QAiVY-iFXKSlHS8XQqzIdYAwam7sr4KqnG0CaV5KDYOY5TYjKU4qWObNHmZnheiMHCdXghoAb51brGAgA=w240-h480-rw
+            height: 100%;
+            z-index: -1; /* 다른 콘텐츠 뒤로 보내기 */
+
+            /* 👇 [중요]  */
+            background-image: url(''); 
+            /* 예: background-image: url('https://play-lh.googleusercontent.com/Wp5g-QAiVY-iFXKSlHS8XQqzIdYAwam7sr4KqnG0CaV5KDYOY5TYjKU4qWObNHmZnheiMHCdXghoAb51brGAgA=w240-h480-rw');
+               예: background-image: url('대지 17@4x.png'); (파일이 같은 경로에 있다면)
+            */
+            
+            background-position: center; /* 가운데 정렬 */
+            background-repeat: no-repeat; /* 반복 없음 */
+            background-size: contain; /* 이미지가 잘리지 않게 포함 */
+            opacity: 0.1; /* 10% 투명도로 연하게 */
+        }
+
+        /* 손글씨 폰트 스타일 (메모장) */
+        .font-gaegu {
+            font-family: 'Gaegu', cursive;
+        }
+
+        /* 쿠키 '팡' 터지는 애니메이션 */
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.8); opacity: 0; }
+        }
+
+        /* 메모장 나타나는 애니메이션 */
+        @keyframes fadeIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop {
+            animation: pop 0.3s ease-out forwards;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out 0.2s forwards;
+            opacity: 0; /* 애니메이션 시작 전 숨김 */
+        }
+
+        /* [수정] 쿠키 이미지 스타일 -> 쿠키 이모티콘 스타일로 변경 */
+        .cookie-emoji {
+            font-size: 150px; /* 큼지막하게 크기 조정 */
+            line-height: 1;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+            filter: drop-shadow(5px 5px 5px rgba(0,0,0,0.1));
+        }
+        .cookie-emoji:hover {
+            transform: scale(1.1); /* 기본적으로 1.1배 커짐 */
+            filter: drop-shadow(8px 8px 8px rgba(0,0,0,0.2));
+            animation: shake 0.4s ease-in-out; /* 👈 [추가] 흔들림 애니메이션 */
+        }
+        .cookie-emoji:active {
+            transform: scale(0.95);
+        }
+
+        /* [추가] 쿠키 흔들림 애니메이션 */
+        @keyframes shake {
+            0% { transform: scale(1.1) translateX(0); }
+            25% { transform: scale(1.1) translateX(-5px); }
+            50% { transform: scale(1.1) translateX(5px); }
+            75% { transform: scale(1.1) translateX(-5px); }
+            100% { transform: scale(1.1) translateX(0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-lg p-8 mx-4 text-center">
+        
+        <!-- 앱 컨테이너 --><div id="app-container" class="relative w-full h-96 flex flex-col items-center justify-center">
+
+            <!-- 1. 쿠키 (클릭 전) --><div id="cookie-wrapper" class="absolute flex flex-col items-center justify-center">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">오늘의 행운을 뽑아보세요!</h1>
+                <p class="text-gray-600 mb-6">뱅크다이어리의 달콤한 쿠키가 응원 메시지를 드려요.</p>
+                
+                <!-- [수정] 이미지를 큼지막한 이모티콘으로 변경 -->
+                <div id="cookie-button" class="cookie-emoji" role="button" aria-label="행운의 쿠키 뽑기">
+                    🍪
+                </div>
+            </div>
+
+            <!-- 2. 행운의 메시지 메모장 (클릭 후) --><div id="fortune-wrapper" class="absolute inset-0 flex flex-col items-center justify-center hidden">
+                <div class="w-full max-w-sm bg-yellow-50 rounded-lg shadow-xl p-8 border-l-8 border-yellow-300">
+                    <!-- [수정] 이모티콘 크기 키움 -->
+                    <h2 class="font-gaegu text-3xl font-bold text-gray-700 mb-4">🍪 당신을 위한 메시지 🍪</h2>
+                    <p id="fortune-text" class="font-gaegu text-3xl text-gray-900 min-h-[100px] flex items-center justify-center">
+                        <!-- 여기에 메시지가 삽입됩니다. --></p>
+                </div>
+                <button id="try-again-button" class="mt-8 px-8 py-3 bg-yellow-700 text-white font-bold rounded-full shadow-lg hover:bg-yellow-800 transition transform hover:scale-105 active:scale-95">
+                    다시 뽑기
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 50가지 긍정적인 행운의 메시지
+        const fortunes = [
+            "새로운 기회가 문을 두드리고 있어요. 활짝 여세요!",
+            "당신의 작은 습관이 큰 행운을 만듭니다.",
+            "오늘, 예상치 못한 기쁨이 찾아올 거예요.",
+            "당신의 미소는 주변을 밝히는 햇살입니다.",
+            "차근차근 쌓아 올린 노력이 곧 빛을 발할 거예요.",
+            "걱정은 잠시 내려놓고, 행복을 맘껏 즐기세요.",
+            "당신은 생각보다 더 강하고 지혜롭습니다.",
+            "작은 지출을 관리하는 것에서 큰 부가 시작됩니다.",
+            "따뜻한 말 한마디가 오늘 하루를 특별하게 만듭니다.",
+            "하늘을 한번 올려다보세요. 멋진 아이디어가 떠오를 거예요.",
+            "당신의 잠재력은 무한합니다. 스스로를 믿으세요.",
+            "오늘은 어제보다 더 나은 내가 될 거예요.",
+            "작은 성공들이 모여 큰 성과를 이룹니다.",
+            "당신의 통장에 행복이 차곡차곡 쌓이고 있습니다.",
+            "웃을수록 복이 온대요. 오늘 활짝 웃어보세요!",
+            "새로운 배움이 당신의 내일을 더 풍요롭게 합니다.",
+            "가끔은 쉬어가도 괜찮아요. 당신은 잘하고 있어요.",
+            "당신의 긍정적인 에너지가 좋은 일을 끌어당깁니다.",
+            "소중한 사람에게 고마움을 표현해보세요.",
+            "오늘 저축한 작은 돈이 미래의 나에게 큰 선물이 됩니다.",
+            "당신이 걷는 모든 걸음이 새로운 길을 만듭니다.",
+            "빛나는 아이디어는 사소한 관심에서 시작됩니다.",
+            "당신은 누군가에게 아주 특별한 사람입니다.",
+            "행운은 준비된 자에게 찾아오는 선물입니다.",
+            "오늘 하루, 나 자신에게 가장 큰 응원을 보내주세요.",
+            "건강한 재정 습관이 행복한 미래를 보장합니다.",
+            "실패는 성공으로 가는 디딤돌일 뿐입니다.",
+            "당신의 친절이 누군가에게 큰 힘이 될 거예요.",
+            "목표를 명확히 하면, 길이 보이기 시작합니다.",
+            "작은 쉼표가 더 멀리 뛸 수 있는 힘을 줍니다.",
+            "당신의 열정이 잠자고 있던 가능성을 깨웁니다.",
+            "감사하는 마음을 가질수록 더 많은 것이 채워집니다.",
+            "오늘은 나를 위해 작은 사치를 선물해보세요.",
+            "꾸준함이야말로 가장 강력한 무기입니다.",
+            "당신의 내일은 오늘보다 훨씬 더 빛날 것입니다.",
+            "현명한 소비가 당신의 가치를 더욱 높여줍니다.",
+            "주변을 정리하면 마음에도 새로운 공간이 생깁니다.",
+            "낯선 길에서 뜻밖의 행운을 만날 수 있습니다.",
+            "당신은 사랑받기 위해 태어난 존재입니다.",
+            "오늘의 지출 내역을 돌아보는 것만으로도 훌륭한 시작입니다.",
+            "가장 큰 투자는 바로 '나' 자신에게 하는 것입니다.",
+            "힘들었던 순간들은 곧 반짝이는 추억이 될 거예요.",
+            "당신의 이야기는 세상에 하나뿐인 베스트셀러입니다.",
+            "작은 변화를 시도해보세요. 놀라운 일이 생길 거예요.",
+            "넘어져도 괜찮아요. 훌훌 털고 일어나면 그만!",
+            "당신의 재능이 필요로 하는 곳이 분명히 있습니다.",
+            "따뜻한 차 한 잔으로 마음에 여유를 주세요.",
+            "돈을 아끼는 것만큼 잘 쓰는 것도 중요합니다.",
+            "당신이 원하는 모든 것을 이룰 수 있습니다.",
+            "오늘도 수고했어요. 당신의 하루를 뱅크다이어리가 응원합니다!"
+        ];
+
+        // HTML 요소 가져오기
+        const cookieWrapper = document.getElementById('cookie-wrapper');
+        const cookieButton = document.getElementById('cookie-button');
+        const fortuneWrapper = document.getElementById('fortune-wrapper');
+        const fortuneText = document.getElementById('fortune-text');
+        const tryAgainButton = document.getElementById('try-again-button');
+
+        let isAnimating = false; // 중복 클릭 방지 플래그
+
+        // 쿠키 뽑기 버튼 클릭 이벤트
+        cookieButton.addEventListener('click', () => {
+            if (isAnimating) return; // 애니메이션 중이면 중복 실행 방지
+            isAnimating = true;
+
+            // 1. 랜덤 메시지 선택
+            const randomIndex = Math.floor(Math.random() * fortunes.length);
+            const message = fortunes[randomIndex];
+            
+            // 2. 메시지 설정
+            fortuneText.textContent = message;
+
+            // 3. 쿠키 '팡' 터지는 애니메이션 추가
+            cookieButton.classList.add('animate-pop');
+
+            // 4. 애니메이션이 끝난 후 (약 0.3초) 쿠키 숨기기
+            setTimeout(() => {
+                cookieWrapper.classList.add('hidden');
+                
+                // 5. 메모장 나타나기 (애니메이션과 함께)
+                fortuneWrapper.classList.remove('hidden');
+                fortuneWrapper.classList.add('animate-fade-in');
+                
+                // 6. 애니메이션 클래스 초기화 (추가 제거 지연)
+                setTimeout(() => {
+                    cookieButton.classList.remove('animate-pop');
+                    fortuneWrapper.classList.remove('animate-fade-in');
+                    isAnimating = false; // 모든 애니메이션 완료 후 플래그 해제
+                }, 400); // fadeIn 애니메이션 지속 시간보다 약간 길게 설정
+                
+            }, 300); // pop 애니메이션 시간과 일치
+        });
+
+        // 다시 뽑기 버튼 클릭 이벤트
+        tryAgainButton.addEventListener('click', () => {
+            if (isAnimating) return; // 애니메이션 중이면 중복 실행 방지
+
+            // 메모장 숨기기
+            fortuneWrapper.classList.add('hidden');
+            
+            // 쿠키 다시 보이기
+            cookieWrapper.classList.remove('hidden');
+        });
+
+    </script>
+</body>
+</html>
